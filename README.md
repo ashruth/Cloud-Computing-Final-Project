@@ -110,4 +110,4 @@ My timed test: RTO 31 min 10 s, RPO 3 min 6 s.
 
 ## Use of generative AI
 
-Claude (Anthropic) helped with setup guidance, the CloudFormation template, the PHP changes, the k6 script, troubleshooting, and drafting the report and this README. The test results come from my own AWS lab account.
+Claude (Anthropic) helped with setup guidance, scripts, troubleshooting, and redrafting the report. The test results come from my own AWS lab account.
