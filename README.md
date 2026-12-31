@@ -22,7 +22,7 @@ This repository rebuilds the web tier of the Example Social Research Organizatio
 | `app/` | PHP files I changed, and an example settings file |
 | `policies/` | Log bucket policy, and the least-privilege policy (designed, not deployed) |
 | `load-tests/` | k6 script and raw results |
-| `screenshots/` | Evidence, numbered as in the report |
+| `screenshots/` | Evidence, named by what each image shows |
 
 ## How to deploy
 
@@ -110,4 +110,4 @@ My timed test: RTO 31 min 10 s, RPO 3 min 6 s.
 
 ## Use of generative AI
 
-Claude (Anthropic) helped with setup guidance, scripts, troubleshooting, and redrafting the report. The test results come from my own AWS lab account.
+Claude (Anthropic) helped with setup guidance, the CloudFormation template, the PHP changes, the k6 script, troubleshooting, the architecture diagrams, and drafting the report, video script and this README. The test results come from my own AWS lab account.

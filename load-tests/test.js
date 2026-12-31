@@ -1,5 +1,3 @@
-cd ~
-cat > test.js << 'EOF'
 const USERS = 130;
 const URL = 'http://web-alb-1488905171.us-east-1.elb.amazonaws.com/query2.php';
 const METHOD = 'POST';
@@ -19,4 +17,3 @@ export default function () {
   });
   sleep(1);
 }
-EOF
