@@ -1,0 +1,45 @@
+running (09m59.9s), 130/130 VUs, 31118 complete and 0 interrupted iterations
+default   [ 100% ] 130 VUs  09m59.9s/10m0s
+
+running (10m00.9s), 089/130 VUs, 31161 complete and 0 interrupted iterations
+default ↓ [ 100% ] 130 VUs  10m0s
+
+running (10m01.9s), 039/130 VUs, 31211 complete and 0 interrupted iterations
+default ↓ [ 100% ] 130 VUs  10m0s
+
+running (10m02.9s), 009/130 VUs, 31241 complete and 0 interrupted iterations
+default ↓ [ 100% ] 130 VUs  10m0s
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 62500  103.591737/s
+    checks_succeeded...: 26.64% 16652 out of 62500
+    checks_failed......: 73.35% 45848 out of 62500
+
+    ✗ status 200
+      ↳  26% — ✓ 8326 / ✗ 22924
+    ✗ has data
+      ↳  26% — ✓ 8326 / ✗ 22924
+
+    HTTP
+    http_req_duration..............: avg=1.5s  min=74.26ms  med=1.39s    max=17.57s p(90)=2.48s p(95)=2.73s
+      { expected_response:true }...: avg=1.22s min=178.59ms med=633.88ms max=17.57s p(90)=2.63s p(95)=5.3s 
+    http_req_failed................: 73.35% 22924 out of 31250
+    http_reqs......................: 31250  51.795868/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.5s  min=1.07s    med=2.39s    max=18.57s p(90)=3.48s p(95)=3.74s
+    iterations.....................: 31250  51.795868/s
+    vus............................: 9      min=9              max=130
+    vus_max........................: 130    min=130            max=130
+
+    NETWORK
+    data_received..................: 94 MB  155 kB/s
+    data_sent......................: 6.1 MB 10 kB/s
+
+
+
+
+running (10m03.3s), 000/130 VUs, 31250 complete and 0 interrupted iterations
+default ✓ [ 100% ] 130 VUs  10m0s

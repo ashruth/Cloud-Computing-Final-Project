@@ -1,0 +1,107 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: MAC5013 web tier - launch template, Auto Scaling group and CPU scaling policy
+
+Parameters:
+  AmiId:
+    Type: AWS::EC2::Image::Id
+    Description: Image made in step 9 (web-cached-v1)
+  PrivateSubnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Private Subnet 1 and Private Subnet 2
+  WebSecurityGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: Inventory-App
+  TargetGroupArn:
+    Type: String
+    Description: ARN of web-tg
+  InstanceProfile:
+    Type: String
+    Default: Inventory-App-Role
+    Description: Instance profile used by the ExampleAPP servers
+  DbEndpoint:
+    Type: String
+    Description: RDS endpoint. Change this to switch to a restored database
+  SecretName:
+    Type: String
+    Description: Name of the RDS secret (starts with rds!db-)
+  OwnerName:
+    Type: String
+    Description: Your name, used in the Owner tag
+  CpuTarget:
+    Type: Number
+    Default: 60
+    Description: Average CPU percent that triggers scaling
+
+Resources:
+  WebLaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref AmiId
+        InstanceType: t2.micro
+        IamInstanceProfile:
+          Name: !Ref InstanceProfile
+        SecurityGroupIds:
+          - !Ref WebSecurityGroup
+        Monitoring:
+          Enabled: true
+        MetadataOptions:
+          HttpTokens: required
+        BlockDeviceMappings:
+          - DeviceName: /dev/xvda
+            Ebs:
+              Encrypted: true
+              VolumeType: gp3
+        UserData:
+          Fn::Base64: !Sub |
+            #!/bin/bash
+            cat > /var/www/app-config.php << 'CONF'
+            <?php
+            return [
+                'region'   => '${AWS::Region}',
+                'endpoint' => '${DbEndpoint}',
+                'secret'   => '${SecretName}',
+            ];
+            CONF
+            systemctl enable --now php-fpm httpd
+        TagSpecifications:
+          - ResourceType: volume
+            Tags:
+              - { Key: Project, Value: MAC5013 }
+              - { Key: Owner, Value: !Ref OwnerName }
+              - { Key: Environment, Value: Revised }
+
+  WebGroup:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    Properties:
+      VPCZoneIdentifier: !Ref PrivateSubnets
+      LaunchTemplate:
+        LaunchTemplateId: !Ref WebLaunchTemplate
+        Version: !GetAtt WebLaunchTemplate.LatestVersionNumber
+      MinSize: "2"
+      DesiredCapacity: "2"
+      MaxSize: "4"
+      TargetGroupARNs:
+        - !Ref TargetGroupArn
+      HealthCheckType: ELB
+      HealthCheckGracePeriod: 120
+      Tags:
+        - { Key: Name, Value: web-cfn, PropagateAtLaunch: true }
+        - { Key: Project, Value: MAC5013, PropagateAtLaunch: true }
+        - { Key: Owner, Value: !Ref OwnerName, PropagateAtLaunch: true }
+        - { Key: Environment, Value: Revised, PropagateAtLaunch: true }
+
+  CpuPolicy:
+    Type: AWS::AutoScaling::ScalingPolicy
+    Properties:
+      AutoScalingGroupName: !Ref WebGroup
+      PolicyType: TargetTrackingScaling
+      EstimatedInstanceWarmup: 120
+      TargetTrackingConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ASGAverageCPUUtilization
+        TargetValue: !Ref CpuTarget
+
+Outputs:
+  AutoScalingGroupName:
+    Value: !Ref WebGroup
